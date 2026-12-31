@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2E4A62" />
+  <meta name="description" content="术后卫士 · 围术期与 AICU 医嘱安全核查助手：3 秒核查术后急性并发症与用药、呼吸物理器械、护理操作的禁忌冲突，直接给出医护分角色替代方案与床旁监护重点。" />
+  <title>术后卫士 · 围术期与 AICU 医嘱安全核查助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E4A62'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='36'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Hero Header -->
+    <header class="hero-card" role="banner">
+      <div class="hero-top-row">
+        <h1 class="hero-title" id="ui-hero-title">🩺 术后卫士 · 围术期与 AICU 医嘱安全核查助手</h1>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="btn-lang-zh" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en">EN</button>
+        </div>
+      </div>
+      <p class="hero-desc" id="ui-hero-desc">
+        当术后患者出现急性并发症（如低血压、肝肾损伤、新吻合口、肠麻痹）时，帮医生和护士 3 秒核查手头拟执行的<strong>【用药 · 呼吸物理器械 · 护理操作】</strong>有无禁忌冲突，并直接给出替代方案与床旁监护重点。
+      </p>
+      <div class="steps-bar" id="ui-steps-bar" aria-label="使用步骤">
+        <span class="step-chip" id="ui-step-1">① 选案例或填患者状况</span>
+        <span class="step-arrow" aria-hidden="true">➔</span>
+        <span class="step-chip" id="ui-step-2">② 自动核查禁忌冲突</span>
+        <span class="step-arrow" aria-hidden="true">➔</span>
+        <span class="step-chip" id="ui-step-3">③ 看红黄绿灯及医护建议</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- Quick Experience: 4 One-Click Bedside Vignettes -->
+      <section class="section-block" aria-labelledby="ui-quick-title">
+        <h2 class="sec-title" id="ui-quick-title">👆 快速体验：点选任意 1 个术后患者，立即查看核查结果</h2>
+        <div class="quick-grid" id="quick-cases-grid"></div>
+      </section>
+
+      <!-- Collapsible 2-Step Custom Patient Screening -->
+      <section class="section-block">
+        <details class="custom-drawer" id="custom-drawer">
+          <summary class="custom-drawer-summary" id="ui-custom-summary">
+            <span class="summary-main" id="ui-custom-summary-text">✍️ 查您手头的患者（极简 2 步 · 点击展开自定义核查）</span>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+
+          <div class="custom-drawer-body">
+            <!-- Quick 1-Line Free-Text Keyword Matcher -->
+            <div class="form-group">
+              <label class="field-label" for="free-text-input" id="ui-freetext-label">
+                ⚡ 一句话快速识别（选填，输入关键词自动匹配并发症与待查医嘱）
+              </label>
+              <div class="input-with-clear">
+                <input
+                  type="text"
+                  id="free-text-input"
+                  class="text-input"
+                  autocomplete="off"
+                  placeholder="例如：肝损想打丙帕他莫 / 肾衰打酮洛酸 / 食管术后想上无创呼吸机"
+                />
+                <button type="button" class="mini-clear-btn" id="btn-clear-freetext" aria-label="清空输入" hidden>×</button>
+              </div>
+              <div class="live-detect-bar" id="live-detect-bar" hidden></div>
+            </div>
+
+            <!-- Step 1: 48 Postoperative Complications -->
+            <div class="form-group">
+              <div class="field-head-row">
+                <label class="field-label" for="comp-search-input" id="ui-step1-label">
+                  第 1 步 · 患者当前出现了什么术后问题？（全部 48 种术后并发症，可搜索多选）
+                </label>
+                <span class="sel-count" id="comp-sel-count"></span>
+              </div>
+              <div class="selected-chips" id="selected-comp-chips"></div>
+              <input
+                type="search"
+                id="comp-search-input"
+                class="search-input"
+                autocomplete="off"
+                placeholder="搜索术后并发症（如：肝损、肾损伤、低血压、吻合口、肠麻痹、血栓…）"
+              />
+              <div class="picker-scroll" id="comp-picker-list" role="listbox" aria-multiselectable="true"></div>
+            </div>
+
+            <!-- Step 2: 56 Tri-Modal Interventions -->
+            <div class="form-group">
+              <div class="field-head-row">
+                <label class="field-label" for="int-search-input" id="ui-step2-label">
+                  第 2 步 · 准备执行什么药 / 器械 / 护理操作？（全部 56 项；留空可一键列出全部高危红线）
+                </label>
+                <span class="sel-count" id="int-sel-count"></span>
+              </div>
+              <div class="selected-chips" id="selected-int-chips"></div>
+              <div class="modality-tabs" id="modality-tabs" role="tablist">
+                <button type="button" class="mod-tab active" data-mod="all" id="ui-mod-all">全部 (56)</button>
+                <button type="button" class="mod-tab" data-mod="pharmacologic" id="ui-mod-pharm">💊 药物 (24)</button>
+                <button type="button" class="mod-tab" data-mod="device" id="ui-mod-dev">🫁 器械 (16)</button>
+                <button type="button" class="mod-tab" data-mod="nursing" id="ui-mod-nurse">👩‍⚕️ 护理 (16)</button>
+              </div>
+              <input
+                type="search"
+                id="int-search-input"
+                class="search-input"
+                autocomplete="off"
+                placeholder="搜索拟执行的药、器械或护理操作（如：丙帕他莫、酮洛酸、无创呼吸机、胃管、气压泵…）"
+              />
+              <div class="picker-scroll" id="int-picker-list" role="listbox" aria-multiselectable="true"></div>
+            </div>
+
+            <div class="custom-alert" id="custom-validation-msg" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-primary" id="btn-run-check">🔍 立即核查安全性</button>
+              <button type="button" class="btn-secondary" id="btn-clear-form">🧹 清空重填</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Results Region -->
+      <section class="results-section" id="results-anchor" aria-live="polite">
+        <!-- Active Patient Summary Banner -->
+        <div class="patient-banner" id="patient-banner"></div>
+
+        <!-- Traffic-Light Legend Card -->
+        <div class="legend-card">
+          <div class="legend-title" id="ui-legend-title">🚦 结果怎么解读？（红黄绿灯行动说明）</div>
+          <div class="legend-grid" id="ui-legend-grid">
+            <div class="legend-item">🔴 <strong class="c-high">禁用拦截</strong>：严重冲突或致命风险 ➔ <strong>请暂停执行，立即联系医生更换方案</strong></div>
+            <div class="legend-item">🟠 <strong class="c-medium">谨慎调整</strong>：存在相对风险 ➔ <strong>需减量、先纠正前提指标或加密床旁监护</strong></div>
+            <div class="legend-item">🟢 <strong class="c-low">安全可行</strong>：与当前病情无冲突 ➔ <strong>可按常规医嘱与护理规范执行</strong></div>
+            <div class="legend-item">🔵 <strong class="c-unknown">建议会诊</strong>：属利弊两难特殊情况 ➔ <strong>建议请上级医师/多学科床旁复核</strong></div>
+          </div>
+        </div>
+
+        <!-- Auto-Discovery Notice (shown only when user left Step 2 empty) -->
+        <div class="info-notice" id="auto-discover-notice" hidden></div>
+
+        <!-- Order-by-Order Verdicts -->
+        <h2 class="sec-title" id="ui-verdicts-title">📋 逐项核查结论与白话解读</h2>
+        <div class="verdicts-list" id="verdicts-list"></div>
+
+        <!-- Role-Specific Action Cards -->
+        <h2 class="sec-title" id="ui-roles-title">🩺 分角色具体行动建议（医生 · 护士各看各的）</h2>
+        <div class="roles-grid">
+          <article class="role-card role-physician">
+            <h3 class="role-card-title" id="ui-physician-title">👨‍⚕️ 给医生 / 麻醉医生的调整与替代建议</h3>
+            <ul class="role-list" id="physician-list"></ul>
+          </article>
+          <article class="role-card role-nurse">
+            <h3 class="role-card-title" id="ui-nurse-title">👩‍⚕️ 给床旁护士的执行与监护重点</h3>
+            <ul class="role-list" id="nurse-list"></ul>
+          </article>
+        </div>
+
+        <!-- Collapsible Authoritative Guidelines & FDA Labels -->
+        <details class="evidence-drawer" id="evidence-drawer">
+          <summary class="evidence-drawer-summary">
+            <span id="ui-evidence-summary">📖 点击查看权威临床指南与药品说明书依据</span>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="evidence-list" id="evidence-list"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="app-footer" id="ui-footer">
+      临床提示：本工具依据权威临床指南与药品说明书提供围术期医嘱安全参考，最终诊疗、麻醉与护理决策请由执业医护结合患者床旁实际确认执行。
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
